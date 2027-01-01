@@ -171,6 +171,10 @@ class BridgeClient:
         """Take every blindfold (golden head) off its wearer and put it back on its stand."""
         return list((await self.call("return_blindfolds")).get("returned", []))
 
+    async def reset_turnstiles(self) -> list[dict[str, Any]]:
+        """Put every turnstile lock back to its start state. Returns the changed ones."""
+        return list((await self.call("reset_turnstiles")).get("restored", []))
+
     async def set_time(self, hours: float | None) -> dict[str, Any]:
         """Lock the time of day at `hours` (0 to 24), or let the game clock run again (None)."""
         return await self.call("set_time", hours=hours)

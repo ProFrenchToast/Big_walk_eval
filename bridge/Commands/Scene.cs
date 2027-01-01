@@ -125,6 +125,7 @@ internal static class PeckStates
                 ["path"] = SceneFind.PathOf(s.transform),
                 ["label"] = s.label,
                 ["state"] = s.currentPeckContext.state,
+                ["initial_state"] = s.hasInitialState ? s.initialState : null,
             });
         }
 

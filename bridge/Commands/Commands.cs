@@ -33,6 +33,7 @@ internal static class Commands
         "find_objects" => SceneFind.Run(args),
         "peck_states" => PeckStates.Run(args),
         "release_switches" => ReleaseSwitches.Run(args),
+        "reset_turnstiles" => TurnstileLocks.Restore(),
         "survey" => Survey.Run(args),
         "map_coords" => Survey.MapCoords(args),
         "children" => Survey.Children(args),

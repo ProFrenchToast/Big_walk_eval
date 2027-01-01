@@ -34,6 +34,10 @@ class ServerConfig(BaseModel):
     switch_settle_s: float = 0.3
     # Unpaused time after each spawn teleport in reset, so the teleport survives later switches.
     teleport_settle_s: float = 1.5
+    # A body that is inside a turnstile when its turn ends gets up to this much extra game
+    # time to come out, then the settle time. A switch during the crossing traps it.
+    turnstile_timeout_s: float = 8.0
+    turnstile_settle_s: float = 0.3
     # The mouse button of the game's "drop" action. Reset uses it to empty the hands.
     drop_button: Literal["left", "right", "middle"] = "right"
     # The key of the game's "sit" toggle. Reset uses it to stand a sitting body up.
