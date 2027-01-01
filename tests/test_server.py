@@ -212,13 +212,14 @@ async def test_bridge_game_reset(bridge_env):
     # Each body is teleported while it is the local body, then the game runs briefly.
     # Then every body is turned to face where its camera faces.
     ignored = ("get_state", "menu", "chat_input")
-    assert [c for c in bridge.cmds() if c not in ignored][:17] == [
+    assert [c for c in bridge.cmds() if c not in ignored][:18] == [
         "pause",
         "load_snapshot",
         "spawn_bodies",
         "release_switches",
         "clear_chat",
         "set_time",
+        "return_blindfolds",
         "switch_slot",
         "teleport",
         "resume",
@@ -411,6 +412,38 @@ async def test_reset_releases_held_world_switches(bridge_env):
     assert bridge.held_switches == {}
     cmds = bridge.cmds()
     assert cmds.index("release_switches") < cmds.index("teleport")
+
+
+async def test_reset_takes_blindfolds_off(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    await game.reset(ResetRequest(puzzle_id="p", bodies=[ASH, BIRCH]))
+    # Birch wears one, a body outside the next episode wears one, and one lies on the ground.
+    bridge.blindfolds_away = {"HeadA": 2, "HeadB": 3, "HeadC": None}
+    bridge.bodies[2]["held"] = [{"hand": "right", "item_id": "9", "item_type": "Ball"}]
+    assert (await game.state()).body(2).pose["blindfold"] == "HeadA"
+    bridge.commands.clear()
+
+    state = await game.reset(ResetRequest(puzzle_id="q", bodies=[ASH, BIRCH]))
+
+    assert bridge.blindfolds_away == {}
+    assert [b.pose["blindfold"] for b in state.bodies] == [None, None]
+    # After the drop (a head in the hands must be let go first), before the teleports.
+    cmds = bridge.cmds()
+    assert cmds.index("resume") < cmds.index("return_blindfolds") < cmds.index("teleport")
+
+
+async def test_reset_fails_if_a_blindfold_stays_on(bridge_env, monkeypatch):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    bridge.blindfolds_away = {"HeadA": 2}
+
+    async def nothing():
+        return []
+
+    monkeypatch.setattr(client, "return_blindfolds", nothing)
+    with pytest.raises(RuntimeError, match="Birch still wears HeadA"):
+        await game.reset(ResetRequest(puzzle_id="p", bodies=[ASH, BIRCH]))
 
 
 async def test_reset_stands_sitting_bodies_up(bridge_env):
