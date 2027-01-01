@@ -34,6 +34,7 @@ class FakeBridge:
         self.props: dict[str, list[float]] = {}
         self.homed_props: set[str] = set()
         self.held_switches: dict[str, int] = {}  # switch path -> slot
+        self.blindfolds_away: dict[str, int | None] = {}  # item type -> wearer slot, None = loose
         self.chat_cleared = 0
         self.locked_hours: float | None = None
         self.chat_open = False  # the next chat_input reports it open once, as if Enter closed it
@@ -80,7 +81,7 @@ class FakeBridge:
                     "active_slot": self.active,
                     "time_s": self.time_s(),
                     "camera_vfov_deg": self.camera_vfov_deg,
-                    "bodies": [{"slot": s, **b} for s, b in sorted(self.bodies.items())],
+                    "bodies": [self._body(s, b) for s, b in sorted(self.bodies.items())],
                 }
             case "switch_slot":
                 if args["slot"] not in self.bodies:
@@ -157,9 +158,19 @@ class FakeBridge:
                 for r in released:
                     del self.held_switches[r["path"]]
                 return {"released": released}
+            case "return_blindfolds":
+                returned = [
+                    {"item_type": t, "worn_by_slot": s} for t, s in self.blindfolds_away.items()
+                ]
+                self.blindfolds_away.clear()
+                return {"returned": returned}
             case "load_snapshot" | "input":
                 return {}
         raise RuntimeError(f"unknown command {cmd}")
+
+    def _body(self, slot: int, body: dict[str, Any]) -> dict[str, Any]:
+        worn = next((t for t, s in self.blindfolds_away.items() if s == slot), None)
+        return {"slot": slot, **body, "pose": {**body.get("pose", {}), "blindfold": worn}}
 
     def _menu(self, action: str, args: dict[str, Any]) -> dict[str, Any]:
         steps = {

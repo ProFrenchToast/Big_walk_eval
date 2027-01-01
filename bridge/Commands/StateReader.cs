@@ -70,6 +70,10 @@ internal static class StateReader
 
             if (pc.texter != null) pose["text_chatting"] = pc.texter.isPlayerTextChatting;
 
+            // The worn golden head. It is not in "held": see Blindfolds.
+            var blindfold = Blindfolds.Worn(pc);
+            pose["blindfold"] = blindfold != null ? HeldItems.TypeName(blindfold) : null;
+
             var heldSwitch = pc.decisions?.heldDownSwitch;
             pose["held_switch"] = heldSwitch != null ? SceneFind.PathOf(heldSwitch.transform) : null;
         }

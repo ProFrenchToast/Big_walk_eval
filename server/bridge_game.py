@@ -101,6 +101,8 @@ class BridgeGame:
         self._reward_type = request.reward_item_type
         self.active = None
         await self._drop_held()
+        # A worn golden head is not a held item, so the drop above leaves it on.
+        await self.bridge.return_blindfolds()
         await self._stand_up()
         for placement in request.props:
             await self.bridge.place_prop(
@@ -125,7 +127,11 @@ class BridgeGame:
         await self.bridge.align_bodies()
         await self._switch(request.bodies[0].slot)
         await self.bridge.events()
-        return await self.state()
+        state = await self.state()
+        for body in state.bodies:
+            if body.pose.get("blindfold"):
+                raise RuntimeError(f"{body.name} still wears {body.pose['blindfold']} after reset")
+        return state
 
     async def switch(self, slot: int) -> None:
         await self._switch(slot)

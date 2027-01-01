@@ -21,6 +21,7 @@ internal static class Commands
         "spawn_bodies" => new SpawnBodies(Json.Int(args, "n")),
         "teleport" => Teleport.Run(args),
         "align_bodies" => BodyAlign.Run(args),
+        "return_blindfolds" => Blindfolds.Return(),
         "place_prop" => PlaceProp.Run(args),
         "screenshot" => new Screenshot(),
         "overview_shot" => OverviewShot.Run(args),
