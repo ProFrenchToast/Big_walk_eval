@@ -167,6 +167,14 @@ class BridgeClient:
         args: dict[str, Any] = {} if slots is None else {"slots": slots}
         return list((await self.call("release_switches", **args)).get("released", []))
 
+    async def hold_arms(self, slot: int, left: bool, right: bool) -> None:
+        """Set which arms of an idle body point. They stay so until that body is active again."""
+        await self.call("hold_arms", slot=slot, left=left, right=right)
+
+    async def lower_arms(self) -> list[int]:
+        """Lower the raised and pointing arms of every body. Returns the slots that had one up."""
+        return list((await self.call("lower_arms")).get("lowered", []))
+
     async def return_blindfolds(self) -> list[dict[str, Any]]:
         """Take every blindfold (golden head) off its wearer and put it back on its stand."""
         return list((await self.call("return_blindfolds")).get("returned", []))

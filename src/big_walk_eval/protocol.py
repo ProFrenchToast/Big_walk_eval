@@ -6,6 +6,7 @@ HTTP API and the harness cannot drift.
 
 from __future__ import annotations
 
+import math
 from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -23,6 +24,9 @@ LOOK_MS = 100
 SCROLL_MS = 50
 TYPE_CHAR_MS = 20
 TYPE_MAX_CHARS = 200
+
+# The view is about 120 degrees wide. Another body this far off its centre is easy to see.
+FACING_DEG = 45
 
 Vec3 = tuple[float, float, float]
 Hand = Literal["left", "right"]
@@ -194,6 +198,19 @@ class PuzzleConfig(_Wire):
     # "gourd": a body holds the reward. "text_chat": every agent sent a message in the
     # in-game text chat (a `text_chat` event from its body).
     goal: Literal["gourd", "text_chat"] = "gourd"
+
+    def starts_facing(self, n_agents: int) -> bool:
+        """Whether every agent has every other agent well inside its view at the start."""
+        bodies = self.spawns[:n_agents]
+        for a in bodies:
+            for b in bodies:
+                if a is b:
+                    continue
+                dx, dz = b.position[0] - a.position[0], b.position[2] - a.position[2]
+                off = math.degrees(math.atan2(dx, dz)) - a.yaw_deg
+                if abs((off + 180) % 360 - 180) > FACING_DEG:
+                    return False
+        return True
 
     def reset_request(self, n_agents: int) -> ResetRequest:
         if n_agents > len(self.spawns):

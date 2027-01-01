@@ -212,11 +212,12 @@ async def test_bridge_game_reset(bridge_env):
     # Each body is teleported while it is the local body, then the game runs briefly.
     # Then every body is turned to face where its camera faces.
     ignored = ("get_state", "menu", "chat_input")
-    assert [c for c in bridge.cmds() if c not in ignored][:19] == [
+    assert [c for c in bridge.cmds() if c not in ignored][:20] == [
         "pause",
         "load_snapshot",
         "spawn_bodies",
         "release_switches",
+        "lower_arms",
         "reset_turnstiles",
         "clear_chat",
         "set_time",
@@ -347,6 +348,34 @@ async def test_held_buttons_move_with_their_body(bridge_env):
     await game.switch(1)
     assert backend.names() == [("select_slot", (1,)), ("button_down", ("left",))]
     assert game.held == {1: {"left"}, 2: set()}
+
+
+async def test_a_pointing_arm_stays_up_after_a_switch(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    await game.reset(ResetRequest(puzzle_id="p", bodies=[ASH, BIRCH]))
+    await game.act(1, [MouseAction(event="down")], 3000)
+    bridge.pointing[1] = (True, False)
+    bridge.commands.clear()
+    await game.switch(2)
+    assert ("hold_arms", {"slot": 1, "left": True, "right": False}) in bridge.commands
+    assert bridge.cmds().index("switch_slot") < bridge.cmds().index("hold_arms")
+
+    bridge.commands.clear()
+    await game.switch(1)
+    assert "hold_arms" not in bridge.cmds()
+
+    await game.reset(ResetRequest(puzzle_id="p", bodies=[ASH, BIRCH]))
+    assert bridge.pointing == {}
+
+
+async def test_a_held_button_that_does_not_point_raises_no_arm(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    await game.reset(ResetRequest(puzzle_id="p", bodies=[ASH, BIRCH]))
+    await game.act(1, [MouseAction(event="down")], 3000)
+    await game.switch(2)
+    assert "hold_arms" not in bridge.cmds()
 
 
 async def test_per_body_backend_keeps_buttons_on_switch(bridge_env):

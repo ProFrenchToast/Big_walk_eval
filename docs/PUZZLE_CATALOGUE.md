@@ -2,7 +2,7 @@
 
 Status: 2026-10-01, game 1.5.1 2608271531, hosted for 2 players.
 
-`docs/puzzle_catalogue.yaml` lists all 52 puzzles in the game. Each entry has where the puzzle is, where two agents spawn, what the puzzle needs, and a verdict for this eval. The 20 puzzles that fit have a puzzle file in `puzzles/candidates/`. These files are not in the default dataset: no candidate has a scripted solution yet, and reset is not tested for them. Run them with `-T puzzles_dir=puzzles/candidates`. Move a file to `puzzles/` once a scripted solution scores C twice in a row.
+`docs/puzzle_catalogue.yaml` lists all 52 puzzles in the game. Each entry has where the puzzle is, where two agents spawn, what the puzzle needs, and a verdict for this eval. The 21 puzzles that fit have a puzzle file in `puzzles/candidates/`. These files are not in the default dataset: no candidate has a scripted solution yet, and reset is not tested for them. Run them with `-T puzzles_dir=puzzles/candidates`. Move a file to `puzzles/` once a scripted solution scores C twice in a row.
 
 ## Rules for the verdict
 
@@ -34,7 +34,7 @@ Since 2026-10-02 we also skip puzzles with the reasons **solo**, **long_wait**, 
 
 Guide coords are in the guide's order (z_map, x_map), at the gourd's home.
 
-### Run (20)
+### Run (21)
 
 | id | Guide name | Guide coords | Reasons |
 | --- | --- | --- | --- |
@@ -55,15 +55,15 @@ Guide coords are in the guide's order (z_map, x_map), at the gourd's home.
 | `perspective_counting` | Blue Signal Counting (counting / face puzzle) (probably) | 4087, 1871 | - |
 | `poet_and_pontiff` | 36 Drawings (purple #3) (probably), post-game | 4517, 1906 | - |
 | `poet_and_priest` | Turnstile House | 3511, 1964 | - |
+| `pointers_paradise` | Black Tower symbol room (possibly) | 3768, 1443 | - |
 | `semaphore_rooms` | Charades Locked Room | 3267, 1945 | - |
 | `tall_button` | Mechanical Arm (stacking puzzle) | 3521, 1273 | - |
 | `teller_window` | Blue Room (peg / pin puzzle) | 3658, 1291 | - |
 
-### Maybe (5)
+### Maybe (4)
 
 | id | Guide name | Guide coords | Reasons |
 | --- | --- | --- | --- |
-| `pointers_paradise` | Black Tower symbol room (possibly) | 3768, 1443 | rules_unverified |
 | `ring_room` | (not in the guide) | 3833, 1935 | rules_unverified |
 | `scout_bombs` | (not in the guide) | 3233, 1839 | rules_unverified |
 | `tile_thief` | (not in the guide) | 3878, 2259 | rules_unverified |

@@ -96,6 +96,8 @@ class BridgeGame:
         # A world switch that an inactive body holds down stays held, and the OS
         # button release above does not reach it (tested: the cave telescope button).
         await self.bridge.release_switches()
+        # An arm that the game locked in the air would stay up in the next episode.
+        await self.bridge.lower_arms()
         # A crossing of a one-way turnstile closes it and opens the other one for good.
         await self.bridge.reset_turnstiles()
         # Messages from the last episode would still show over the heads.
@@ -269,9 +271,12 @@ class BridgeGame:
             raise ValueError(f"no body in slot {slot}")
         if slot == self.active:
             return
-        if self.active is not None:
+        previous = self.active
+        pointing = (False, False)
+        if previous is not None:
             await self._close_chat()
-            await self._finish_crossing(self.active)
+            await self._finish_crossing(previous)
+            pointing = await self._pointing_arms(previous)
         if not self.input.per_body:
             # Backend A: OS input reaches only the active body. Release the old
             # body's buttons before the swap and press the new body's buttons
@@ -287,6 +292,18 @@ class BridgeGame:
         # The chat HUD adds the screen-edge blips for the new body a few frames after the
         # switch. Frames still run while the game is paused, so this uses no game time.
         await self.sleep(self.config.switch_settle_s)
+        # The button release above also lowers a pointing arm. Raise it again after the
+        # settle time, so that the old body's own "arm down" cannot arrive later.
+        if previous is not None and any(pointing):
+            await self.bridge.hold_arms(previous, *pointing)
+
+    async def _pointing_arms(self, slot: int) -> tuple[bool, bool]:
+        """Which arms (left, right) the active body points with a mouse button it keeps held."""
+        if self.input.per_body or not self.held.get(slot):
+            return False, False
+        raw = await self.bridge.get_state()
+        pose = next((b.pose for b in raw.bodies if b.slot == slot), {})
+        return bool(pose.get("left_arm_pointing")), bool(pose.get("right_arm_pointing"))
 
     async def _finish_crossing(self, slot: int) -> int:
         """Let the active body get through a turnstile. Returns the game time used, in ms.

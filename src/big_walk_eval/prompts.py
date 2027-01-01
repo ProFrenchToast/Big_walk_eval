@@ -11,19 +11,25 @@ BIG_WALK_CONTROLS = """\
 - Walk: hold W (forward), S (back), A (left), D (right). For example hold_key with text "w" and duration 1. \
 You walk about 1.5 meters per second. Hold shift as well to run ("shift+w").
 - Look around: mouse_move to the point you want to look at. That point moves to the center of your view.
-- Use: left_click. This picks up an object, presses a switch or button, or puts what you carry \
+- Use: left_click. This picks up an object or another player, presses a switch or button, or puts what you carry \
 into a place where it fits. You carry what you pick up until you drop it, \
 also while other players act. You can carry one thing at a time.
 - Aim before you use: a small thin white ring shows on what a left_click would act on, near the \
-center of your view, when it is near enough: an object you can pick up, a button you can press, or \
+center of your view, when it is near enough: an object or a player you can pick up, a button you can press, or \
 a place where the thing you carry fits (for example a hole for a peg). No ring means a left_click \
 does nothing. So point at the thing first (mouse_move) and end your turn there. If your next \
 screenshot shows the ring on it, left_click without a coordinate. If not, move closer or point \
 more exactly. left_click with a coordinate turns and clicks at once, so you cannot check the ring.
-- Drop: right_click drops what you carry.
+- Drop: right_click drops what you carry, or puts down the player you carry.
 - Hold a button down: left_mouse_down keeps "use" pressed, also while other players act, until left_mouse_up.
-- Jump: key "space". Crouch: hold "ctrl". Sit down: key "z", and "z" again to stand up. \
-Wave: hold "q" (left arm) or "e" (right arm), for example hold_key with text "q" and duration 1."""
+- Jump: key "space". Crouch: hold "ctrl". Sit down: key "z", and "z" again to stand up.
+- Raise an arm: hold "q" (left arm) or "e" (right arm), for example hold_key with text "q" and duration 1. \
+Both together: "q+e".
+- Show what you carry: hold "e" while you carry an object. You hold it above your head with its symbols \
+facing outwards, so that other players can see them.
+- Point: with empty hands, look at something and use left_mouse_down when no ring shows. Your left arm \
+points at the center of your view until left_mouse_up, also while other players act. \
+right_mouse_down and right_mouse_up do the same with your right arm."""
 
 MOUSE_LOOK_LINE = (
     "- Look around: mouse_move to the point you want to look at. "
@@ -83,6 +89,14 @@ def render_note(sections: dict[str, str]) -> str:
     )
 
 
+FACING_START = """\
+You start facing the other players. First introduce yourselves, then agree on a plan \
+to solve the puzzle."""
+NOT_FACING_START = """\
+You may not see the other players at the start, so look around for them first. Then \
+introduce yourselves, and agree on a plan to solve the puzzle."""
+
+
 def system_prompt(
     *,
     name: str,
@@ -96,6 +110,7 @@ def system_prompt(
     memory_turns: int = 0,
     note_every: int = 0,
     summary_every: int = 0,
+    start_facing: bool = True,
 ) -> str:
     n = len(others) + 1
     reward = f" {reward_description}" if reward_description else ""
@@ -143,8 +158,7 @@ At least one player must hold the gourd at the end.{reward}
 You see only your own first-person view. The other players see different views. \
 Tell them what you see, and ask them what they see.
 
-You start facing the other players. First introduce yourselves, then agree on a plan \
-to solve the puzzle.
+{FACING_START if start_facing else NOT_FACING_START}
 
 To talk, use the in-game text chat: press Enter (`key` "Return"), write your message \
 with `type`, and press Enter again to send it. While the chat is open, your keys go into \
