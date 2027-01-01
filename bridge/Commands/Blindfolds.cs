@@ -16,7 +16,7 @@ namespace BigWalk.EvalBridge;
 /// keeps no start rotation, so this remembers the one it sees while the head is on its stand.
 /// Fails if a body still has one in its hands; the game server drops it first.
 /// Result: returned: [{item_id, item_type, worn_by_slot, moved_m, home}].
-/// NEEDS GAME: compiled against the interop DLLs, not yet run in the game.
+/// Tested in the game with the BlindfoldFishTrap head, worn and dropped (1.6.0, 2027-01-01).
 /// </summary>
 internal static class Blindfolds
 {
