@@ -12,12 +12,16 @@ namespace BigWalk.EvalBridge;
 /// game pins it into the body's PlayerRegistry.blindfoldPocket, so a drop does not reach
 /// it, and it stays on through teleports. This covers each blindfold that a body wears
 /// (in any slot), and each one that lies loose in the world.
+/// Both heads have no startHome, so they go back to Prop.defaultStartPosition. A prop
+/// keeps no start rotation, so this remembers the one it sees while the head is on its stand.
 /// Fails if a body still has one in its hands; the game server drops it first.
-/// Result: returned: [{item_id, item_type, worn_by_slot, home}].
+/// Result: returned: [{item_id, item_type, worn_by_slot, moved_m, home}].
 /// NEEDS GAME: compiled against the interop DLLs, not yet run in the game.
 /// </summary>
 internal static class Blindfolds
 {
+    private static readonly Dictionary<IntPtr, Quaternion> StandRotation = new();
+
     public static JsonNode Return()
     {
         var wornBy = new Dictionary<IntPtr, int>();
@@ -34,7 +38,7 @@ internal static class Blindfolds
         foreach (var obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<PeckEffectMask>()))
         {
             var mask = obj.TryCast<PeckEffectMask>();
-            if (mask == null || !mask.gameObject.scene.IsValid()) continue;
+            if (mask == null || !mask.gameObject.scene.IsValid() || !mask.gameObject.activeInHierarchy) continue;
             if (mask.maskType != PeckEffectMask.MaskType.Blindfold) continue;
             var prop = PropOf(mask.transform);
             if (prop != null) props[prop.Pointer] = prop;
@@ -44,17 +48,25 @@ internal static class Blindfolds
         foreach (var (pointer, prop) in props)
         {
             var isWorn = wornBy.TryGetValue(pointer, out var slot);
-            if (!isWorn && AtHome(prop)) continue;
+            if (!isWorn && AtHome(prop))
+            {
+                StandRotation.TryAdd(pointer, prop.transform.rotation);
+                continue;
+            }
+
             var holder = PropList.HolderSlot(prop);
             if (holder != null)
                 throw new InvalidOperationException($"{HeldItems.TypeName(prop)} is held by slot {holder}; drop it first");
 
+            var from = prop.transform.position;
             SendHome(prop);
             var entry = HeldItems.Describe(prop);
             entry.Remove("hand");
             entry.Remove("is_reward");
             entry["worn_by_slot"] = isWorn ? slot : null;
             entry["home"] = prop.startHome != null ? SceneFind.PathOf(prop.startHome.transform) : null;
+            entry["moved_m"] = Math.Round(Vector3.Distance(from, prop.transform.position), 2);
+            Plugin.Trace.LogInfo($"Blindfold returned: {entry.ToJsonString()}");
             returned.Add(entry);
         }
 
@@ -90,8 +102,15 @@ internal static class Blindfolds
         }
 
         if (prop.currentHome != null) prop.ServerSetUnpinned();
-        if (prop.rb != null) prop.rb.position = prop.defaultStartPosition;
-        prop.transform.position = prop.defaultStartPosition;
+        var position = prop.defaultStartPosition;
+        var rotation = StandRotation.TryGetValue(prop.Pointer, out var seen) ? seen : Quaternion.identity;
+        if (prop.rb != null)
+        {
+            prop.rb.position = position;
+            prop.rb.rotation = rotation;
+        }
+
+        prop.transform.SetPositionAndRotation(position, rotation);
     }
 
     private static Prop PropOf(Transform t)
