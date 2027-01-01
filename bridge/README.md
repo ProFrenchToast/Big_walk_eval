@@ -61,7 +61,7 @@ Slots are 1-based. Slot 1 is key `1` and practice index 0 (the original player).
 | `release_switches` | `slots`? | `released: [{path, slot}]` | tested. Reset calls it. See "Held world switches" below |
 | `hold_arms` | `slot`, `left`?, `right`? | `left`, `right` | NEEDS GAME. Sets which arms of an idle body point. The server calls it after a switch, for a body that points with a button it keeps held |
 | `lower_arms` | | `lowered: [slot]` | NEEDS GAME. Lowers every raised, locked and pointing arm. Reset calls it |
-| `reset_turnstiles` | | `restored: [{path, from, to, state}]` | NEEDS GAME. Puts every turnstile `LockSystem` back to its `TrackedPeckState.initialState`. Reset calls it |
+| `reset_turnstiles` | | `restored: [{path, from, to, state}]` | tested (1.6.0, 2027-01-01). Puts every turnstile `LockSystem` back to its `TrackedPeckState.initialState`. Reset calls it |
 | `debug_practice`, `debug_body {slot}` | | practice slot table; every position the game keeps for a body | tested. For debugging |
 | `debug_chat` | `sync`?, `view_slot`? | every `TextChatSource` (head and screen text, `isLocalPlayer`, visible, audibility, text, `estimated_readability` from the camera), each body's texter, the input field. With `view_slot`, the scene is set up as for that body's capture camera (`CaptureView`) while the report is read | tested. For debugging the chat |
 | `clear_chat` | | `cleared_sources` | tested. Removes every chat message from heads and the HUD. Reset calls it |
