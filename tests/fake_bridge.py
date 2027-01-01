@@ -36,6 +36,7 @@ class FakeBridge:
         self.held_switches: dict[str, int] = {}  # switch path -> slot
         self.blindfolds_away: dict[str, int | None] = {}  # item type -> wearer slot, None = loose
         self.turnstile_exit_s: dict[int, float] = {}  # slot -> game time when it lets go
+        self.turnstile_locks: dict[str, int] = {}  # path -> state; the start state is 0
         self.chat_cleared = 0
         self.locked_hours: float | None = None
         self.chat_open = False  # the next chat_input reports it open once, as if Enter closed it
@@ -171,6 +172,14 @@ class FakeBridge:
                 ]
                 self.blindfolds_away.clear()
                 return {"returned": returned}
+            case "reset_turnstiles":
+                changed = [p for p, state in self.turnstile_locks.items() if state != 0]
+                restored = [
+                    {"path": p, "from": self.turnstile_locks[p], "to": 0, "state": 0}
+                    for p in changed
+                ]
+                self.turnstile_locks.update(dict.fromkeys(changed, 0))
+                return {"restored": restored}
             case "load_snapshot" | "input":
                 return {}
         raise RuntimeError(f"unknown command {cmd}")

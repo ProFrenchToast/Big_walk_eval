@@ -212,11 +212,12 @@ async def test_bridge_game_reset(bridge_env):
     # Each body is teleported while it is the local body, then the game runs briefly.
     # Then every body is turned to face where its camera faces.
     ignored = ("get_state", "menu", "chat_input")
-    assert [c for c in bridge.cmds() if c not in ignored][:18] == [
+    assert [c for c in bridge.cmds() if c not in ignored][:19] == [
         "pause",
         "load_snapshot",
         "spawn_bodies",
         "release_switches",
+        "reset_turnstiles",
         "clear_chat",
         "set_time",
         "return_blindfolds",
@@ -482,6 +483,14 @@ async def test_reset_fails_if_a_blindfold_stays_on(bridge_env, monkeypatch):
     monkeypatch.setattr(client, "return_blindfolds", nothing)
     with pytest.raises(RuntimeError, match="Birch still wears HeadA"):
         await game.reset(ResetRequest(puzzle_id="p", bodies=[ASH, BIRCH]))
+
+
+async def test_reset_restores_turnstile_locks(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    bridge.turnstile_locks = {"priest": 1, "poet": 0}
+    await game.reset(reset_request())
+    assert bridge.turnstile_locks == {"priest": 0, "poet": 0}
 
 
 async def test_reset_stands_sitting_bodies_up(bridge_env):

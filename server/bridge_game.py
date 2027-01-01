@@ -96,6 +96,8 @@ class BridgeGame:
         # A world switch that an inactive body holds down stays held, and the OS
         # button release above does not reach it (tested: the cave telescope button).
         await self.bridge.release_switches()
+        # A crossing of a one-way turnstile closes it and opens the other one for good.
+        await self.bridge.reset_turnstiles()
         # Messages from the last episode would still show over the heads.
         await self.bridge.clear_chat()
         # The game clock never resets, so long sessions would reach night.
