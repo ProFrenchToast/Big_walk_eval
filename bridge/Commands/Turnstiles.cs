@@ -40,7 +40,7 @@ internal static class Turnstiles
 /// used one (LockSystem 1) and unlocks the other (0), and nothing else undoes that.
 /// Result: restored: [{path, from, to, state}]. "state" is read back at the end, so a
 /// "state" that is not "to" means that another system set the lock again.
-/// NEEDS GAME: compiled against the interop DLLs, not yet run in the game.
+/// Tested in game 1.6.0 (2027-01-01).
 /// </summary>
 internal static class TurnstileLocks
 {

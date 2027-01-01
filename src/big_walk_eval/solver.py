@@ -182,6 +182,7 @@ def round_robin(
                                 memory_turns=config.memory_turns,
                                 note_every=config.note_every,
                                 summary_every=config.summary_every,
+                                start_facing=puzzle.starts_facing(n_agents),
                             )
                         )
                     ],

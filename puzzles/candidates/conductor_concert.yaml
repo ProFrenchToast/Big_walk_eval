@@ -11,12 +11,12 @@ snapshot: ''
 spawns:
 - slot: 1
   name: Ash
-  position: [-137.68, 73.21, -304.7]
-  yaw_deg: -46.7
+  position: [-144.75, 69.21, -297.51]
+  yaw_deg: -60.6
 - slot: 2
   name: Birch
-  position: [-136.65, 73.21, -303.61]
-  yaw_deg: -46.7
+  position: [-145.76, 69.21, -298.1]
+  yaw_deg: -47.7
 props:
 - item_type: GourdProp
   position: [-150.53, 71.67, -292.02]
