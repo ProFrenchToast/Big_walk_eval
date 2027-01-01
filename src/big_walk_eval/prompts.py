@@ -25,6 +25,8 @@ more exactly. left_click with a coordinate turns and clicks at once, so you cann
 while you carry them.
 - Hold a button down: left_mouse_down keeps "use" pressed, also while other players act, until left_mouse_up.
 - Jump: key "space". Crouch: hold "ctrl". Sit down: key "z", and "z" again to stand up.
+- Click in mid-air: in one turn, tap "space", wait 0.1 seconds, then left_click. This also works while \
+another player carries you.
 - Raise an arm: hold "q" (left arm) or "e" (right arm), for example hold_key with text "q" and duration 1. \
 Both together: "q+e".
 - Show what you carry: hold "e" while you carry an object. You lift it above your head with its symbol \
