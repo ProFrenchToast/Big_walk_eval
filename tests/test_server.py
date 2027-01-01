@@ -260,9 +260,11 @@ async def test_bridge_game_act_plays_timeline_while_resumed(bridge_env):
 
     assert bridge.cmds() == [
         "chat_input",
+        "get_state",
         "switch_slot",
         "resume",
         "pause",
+        "get_state",
         "align_bodies",
         "screenshot",
         "events",
@@ -290,6 +292,42 @@ async def test_switch_sends_an_open_chat_box_first(bridge_env):
     backend.calls.clear()
     await game.switch(1)
     assert ("key_down", ("enter",)) not in backend.names()
+
+
+async def test_act_lets_a_body_finish_a_turnstile(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    await game.reset(reset_request())
+    bridge.turnstile_exit_s[1] = bridge.time_s() + 3.0
+    result = await game.act(1, [HoldKeyAction(keys=["w"], duration_ms=1000)], 5000)
+    assert not bridge.turnstile_exit_s
+    assert 3000 <= result.game_ms <= 3600
+    assert bridge.paused
+    await game.switch(2)
+    assert bridge.active == 2
+
+
+async def test_switch_waits_for_a_late_turnstile_entry(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client)
+    await game.reset(reset_request())
+    await game.act(1, [HoldKeyAction(keys=["w"], duration_ms=100)], 5000)
+    bridge.turnstile_exit_s[1] = bridge.time_s() + 2.0
+    await game.switch(2)
+    assert not bridge.turnstile_exit_s
+    assert bridge.paused
+
+
+async def test_turnstile_wait_times_out_once(bridge_env):
+    clock, bridge, client = bridge_env
+    game, _ = make_game(clock, client, turnstile_timeout_s=2.0)
+    await game.reset(reset_request())
+    bridge.turnstile_exit_s[1] = float("inf")
+    press = [HoldKeyAction(keys=["w"], duration_ms=100)]
+    assert 2000 <= (await game.act(1, press, 5000)).game_ms <= 2300
+    assert (await game.act(1, press, 5000)).game_ms <= 200
+    await game.switch(2)
+    assert bridge.active == 2
 
 
 async def test_held_buttons_move_with_their_body(bridge_env):

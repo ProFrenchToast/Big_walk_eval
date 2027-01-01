@@ -7,6 +7,7 @@ Not safe for concurrent calls. The app runs one call at a time.
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -33,6 +34,8 @@ from server.config import ServerConfig
 from server.host_walk import host_walk
 from server.input.backend import InputBackend
 from server.input.player import TimelinePlayer
+
+log = logging.getLogger(__name__)
 
 
 class BridgeGame:
@@ -63,6 +66,7 @@ class BridgeGame:
         self.active: int | None = None
         self._capture: tuple[CaptureRequest, Path, list[int]] | None = None
         self._reward_type = ""
+        self._crossing_timed_out: set[int] = set()
         self._blocked = set(config.blocked_keys)
 
     async def health(self) -> HealthResponse:
@@ -100,6 +104,7 @@ class BridgeGame:
         self.held = {b.slot: set() for b in request.bodies}
         self._reward_type = request.reward_item_type
         self.active = None
+        self._crossing_timed_out = set()
         await self._drop_held()
         # A worn golden head is not a held item, so the drop above leaves it on.
         await self.bridge.return_blindfolds()
@@ -161,6 +166,7 @@ class BridgeGame:
         finally:
             t1 = await self.bridge.pause()
             wall1 = self.clock()
+        crossing_ms = await self._finish_crossing(slot)
         await self.bridge.align_bodies()
         self.held[slot] = set(timeline.held_buttons)
         if t0 is not None and t1 is not None:
@@ -169,7 +175,7 @@ class BridgeGame:
             game_ms = round((wall1 - wall0) * 1000)
         return ActResult(
             screenshot_png=await self.screenshot(),
-            game_ms=game_ms,
+            game_ms=game_ms + crossing_ms,
             truncated=timeline.truncated,
             events=await self.bridge.events(),
         )
@@ -263,6 +269,7 @@ class BridgeGame:
             return
         if self.active is not None:
             await self._close_chat()
+            await self._finish_crossing(self.active)
         if not self.input.per_body:
             # Backend A: OS input reaches only the active body. Release the old
             # body's buttons before the swap and press the new body's buttons
@@ -278,6 +285,37 @@ class BridgeGame:
         # The chat HUD adds the screen-edge blips for the new body a few frames after the
         # switch. Frames still run while the game is paused, so this uses no game time.
         await self.sleep(self.config.switch_settle_s)
+
+    async def _finish_crossing(self, slot: int) -> int:
+        """Let the active body get through a turnstile. Returns the game time used, in ms.
+
+        The game lets a body out of a turnstile only while it is the local body. A switch
+        during the crossing leaves it stuck inside. Call this while the game is paused.
+        """
+        if not await self._in_turnstile(slot):
+            self._crossing_timed_out.discard(slot)
+            return 0
+        if slot in self._crossing_timed_out:
+            return 0
+        start = self.clock()
+        await self.bridge.resume()
+        try:
+            while await self._in_turnstile(slot):
+                if self.clock() - start >= self.config.turnstile_timeout_s:
+                    # Something else holds the body, so do not wait again on every turn.
+                    self._crossing_timed_out.add(slot)
+                    log.warning("slot %d did not leave its turnstile in time", slot)
+                    break
+                await self.sleep(0.1)
+            else:
+                await self.sleep(self.config.turnstile_settle_s)
+        finally:
+            await self.bridge.pause()
+        return round((self.clock() - start) * 1000)
+
+    async def _in_turnstile(self, slot: int) -> bool:
+        raw = await self.bridge.get_state()
+        return any(b.slot == slot and b.pose.get("in_turnstile") for b in raw.bodies)
 
     async def _close_chat(self) -> None:
         """Send what the active body left in its open chat box, or close the empty box.

@@ -74,6 +74,10 @@ internal static class StateReader
             var blindfold = Blindfolds.Worn(pc);
             pose["blindfold"] = blindfold != null ? HeldItems.TypeName(blindfold) : null;
 
+            var current = pc.poser?.currentPose;
+            pose["pose_path"] = current != null ? SceneFind.PathOf(current.transform) : null;
+            pose["in_turnstile"] = current != null && Turnstiles.Moves(current);
+
             var heldSwitch = pc.decisions?.heldDownSwitch;
             pose["held_switch"] = heldSwitch != null ? SceneFind.PathOf(heldSwitch.transform) : null;
         }

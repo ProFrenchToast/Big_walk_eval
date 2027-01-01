@@ -35,6 +35,7 @@ class FakeBridge:
         self.homed_props: set[str] = set()
         self.held_switches: dict[str, int] = {}  # switch path -> slot
         self.blindfolds_away: dict[str, int | None] = {}  # item type -> wearer slot, None = loose
+        self.turnstile_exit_s: dict[int, float] = {}  # slot -> game time when it lets go
         self.chat_cleared = 0
         self.locked_hours: float | None = None
         self.chat_open = False  # the next chat_input reports it open once, as if Enter closed it
@@ -76,6 +77,12 @@ class FakeBridge:
                     self.paused = False
                 return {"time_s": self.time_s()}
             case "get_state":
+                # As in the game, only the active body can leave a turnstile.
+                exit_s = self.turnstile_exit_s.get(self.active)
+                if exit_s is not None and self.time_s() >= exit_s:
+                    del self.turnstile_exit_s[self.active]
+                for slot, body in self.bodies.items():
+                    body.setdefault("pose", {})["in_turnstile"] = slot in self.turnstile_exit_s
                 return {
                     "paused": self.paused,
                     "active_slot": self.active,

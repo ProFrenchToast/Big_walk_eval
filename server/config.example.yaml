@@ -21,6 +21,11 @@ teleport_settle_s: 1.5
 drop_button: right
 sit_key: z
 
+# A body still inside a turnstile when its turn ends gets up to this much extra game
+# time to come out, then the settle time. A switch during the crossing traps it.
+turnstile_timeout_s: 8.0
+turnstile_settle_s: 0.3
+
 # Reset: lock the sky at this hour (0 to 24). The game clock never resets, so a long
 # session reaches night and the screenshots go dark. null lets the clock run.
 time_of_day_hours: 12.0
