@@ -64,10 +64,6 @@ internal static class StateReader
             {
                 pose["left_arm_pointing"] = pc.gestures.leftArmPointing;
                 pose["right_arm_pointing"] = pc.gestures.rightArmPointing;
-                // A locked arm stays up after its key is released.
-                pose["left_arm_locked"] = pc.gestures.leftArmWavingState.isStickiedOn;
-                pose["right_arm_locked"] = pc.gestures.rightArmWavingState.isStickiedOn;
-                pose["holding_raised"] = pc.gestures.isHoldingRaised;
                 pose["left_arm_waving"] = pc.gestures.leftArmWavingState.isActive;
                 pose["right_arm_waving"] = pc.gestures.rightArmWavingState.isActive;
             }

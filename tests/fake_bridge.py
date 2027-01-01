@@ -37,7 +37,6 @@ class FakeBridge:
         self.blindfolds_away: dict[str, int | None] = {}  # item type -> wearer slot, None = loose
         self.turnstile_exit_s: dict[int, float] = {}  # slot -> game time when it lets go
         self.turnstile_locks: dict[str, int] = {}  # path -> state; the start state is 0
-        self.pointing: dict[int, tuple[bool, bool]] = {}  # slot -> (left, right)
         self.chat_cleared = 0
         self.locked_hours: float | None = None
         self.chat_open = False  # the next chat_input reports it open once, as if Enter closed it
@@ -167,15 +166,6 @@ class FakeBridge:
                 for r in released:
                     del self.held_switches[r["path"]]
                 return {"released": released}
-            case "hold_arms":
-                if args["slot"] == self.active:
-                    raise RuntimeError(f"slot {args['slot']} is the active body")
-                self.pointing[args["slot"]] = (args["left"], args["right"])
-                return {"left": args["left"], "right": args["right"]}
-            case "lower_arms":
-                lowered = [s for s, arms in self.pointing.items() if any(arms)]
-                self.pointing.clear()
-                return {"lowered": lowered}
             case "return_blindfolds":
                 returned = [
                     {"item_type": t, "worn_by_slot": s} for t, s in self.blindfolds_away.items()
@@ -196,14 +186,7 @@ class FakeBridge:
 
     def _body(self, slot: int, body: dict[str, Any]) -> dict[str, Any]:
         worn = next((t for t, s in self.blindfolds_away.items() if s == slot), None)
-        left, right = self.pointing.get(slot, (False, False))
-        pose = {
-            **body.get("pose", {}),
-            "blindfold": worn,
-            "left_arm_pointing": left,
-            "right_arm_pointing": right,
-        }
-        return {"slot": slot, **body, "pose": pose}
+        return {"slot": slot, **body, "pose": {**body.get("pose", {}), "blindfold": worn}}
 
     def _menu(self, action: str, args: dict[str, Any]) -> dict[str, Any]:
         steps = {

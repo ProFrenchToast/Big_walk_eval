@@ -25,8 +25,10 @@ more exactly. left_click with a coordinate turns and clicks at once, so you cann
 - Jump: key "space". Crouch: hold "ctrl". Sit down: key "z", and "z" again to stand up.
 - Raise an arm: hold "q" (left arm) or "e" (right arm), for example hold_key with text "q" and duration 1. \
 Both together: "q+e".
-- Show what you carry: hold "e" while you carry an object. You hold it above your head with its symbols \
-facing outwards, so that other players can see them.
+- Show what you carry: hold "e" while you carry an object. You lift it above your head with its symbol \
+facing outwards, so that other players can see it.
+- A raised arm or object comes down after the hold. The other players see it only if the hold is the last \
+action of your turn. To keep showing it, end each of your turns with the hold.
 - Point: with empty hands, look at something and use left_mouse_down when no ring shows. Your left arm \
 points at the center of your view until left_mouse_up, also while other players act. \
 right_mouse_down and right_mouse_up do the same with your right arm."""

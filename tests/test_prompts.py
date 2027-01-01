@@ -49,3 +49,7 @@ def test_controls_explain_arms_and_carrying_players():
     controls = with_turn_tool(with_look_around(BIG_WALK_CONTROLS))
     for text in ("another player", "Show what you carry", "- Point:", "- Raise an arm:"):
         assert text in controls
+
+
+def test_prompt_says_when_others_see_a_raised_arm():
+    assert "only if the hold is the last action of your turn" in BIG_WALK_CONTROLS
