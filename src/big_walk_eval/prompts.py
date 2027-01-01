@@ -20,7 +20,9 @@ a place where the thing you carry fits (for example a hole for a peg). No ring m
 does nothing. So point at the thing first (mouse_move) and end your turn there. If your next \
 screenshot shows the ring on it, left_click without a coordinate. If not, move closer or point \
 more exactly. left_click with a coordinate turns and clicks at once, so you cannot check the ring.
-- Drop: right_click drops what you carry, or puts down the player you carry.
+- Drop: right_click drops what you carry, or lets go of the player you carry.
+- Carry a player: the ring shows only when you aim at their lower body from about 1 meter away. You can walk \
+while you carry them.
 - Hold a button down: left_mouse_down keeps "use" pressed, also while other players act, until left_mouse_up.
 - Jump: key "space". Crouch: hold "ctrl". Sit down: key "z", and "z" again to stand up.
 - Raise an arm: hold "q" (left arm) or "e" (right arm), for example hold_key with text "q" and duration 1. \
